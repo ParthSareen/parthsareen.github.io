@@ -624,53 +624,10 @@ button { font: inherit; }
   }
 }
 
-/* ----- Recommended readings on home ------------------------ */
+/* ----- Writing list (home) -------------------------------- */
 
 /* Let the final writing open cleanly into the next section. */
 .writings-magazine--posts .magazine-item:last-child { border-bottom: 0; }
-
-.home-readings-section {
-  margin-top: 30px;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-border);
-}
-@media (min-width: 961px) {
-  .home-readings-section {
-    margin-top: 36px;
-    padding-top: 26px;
-  }
-}
-
-/* Readings share the interaction, but stay subordinate to the writing list. */
-.reading-magazine .magazine-item {
-  gap: 6px;
-  padding: 16px 0;
-}
-.reading-magazine .magazine-item-body { margin-top: 0; }
-.reading-magazine .magazine-item-dek {
-  font-size: 15px;
-  line-height: 1.45;
-  margin-bottom: 8px;
-  max-width: 42ch;
-}
-.reading-magazine .magazine-item-cta { font-size: 12px; }
-.reading-magazine .magazine-item.is-open .magazine-item-body {
-  max-height: 140px;
-  margin-top: 4px;
-}
-.reading-magazine .magazine-item.is-open .magazine-item-title {
-  font-size: 30px;
-  max-width: none;
-}
-@media (min-width: 641px) {
-  .reading-magazine .magazine-item { padding: 17px 0; }
-  .reading-magazine .magazine-item.is-open .magazine-item-title { font-size: 32px; }
-  .reading-magazine .magazine-item-dek { font-size: 16px; }
-}
-@media (min-width: 961px) {
-  .reading-magazine .magazine-item { padding: 18px 0; }
-  .reading-magazine .magazine-item.is-open .magazine-item-title { font-size: 34px; }
-}
 
 /* ----- Work grid (home) ------------------------------------ */
 
