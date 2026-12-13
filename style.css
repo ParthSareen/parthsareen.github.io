@@ -973,6 +973,22 @@ button { font: inherit; }
   border-radius: 0;
 }
 
+/* Highlight.js emits spans for the changed lines in a fenced diff. */
+pre code.language-diff {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+.language-diff .hljs-addition,
+.language-diff .hljs-deletion {
+  display: inline-block;
+  min-width: 100%;
+}
+.language-diff .hljs-addition { color: #155c32; background: #e3f4e8; }
+.language-diff .hljs-deletion { color: #862c34; background: #fbe9eb; }
+:root[data-theme="dark"] .language-diff .hljs-addition { color: #a6e3b3; background: #193325; }
+:root[data-theme="dark"] .language-diff .hljs-deletion { color: #ffb7bd; background: #412329; }
+
 .prose ol, .prose ul,
 .post-content ol, .post-content ul { padding-left: 24px; }
 .prose li, .post-content li { margin: 0 0 8px; padding-left: 4px; }
