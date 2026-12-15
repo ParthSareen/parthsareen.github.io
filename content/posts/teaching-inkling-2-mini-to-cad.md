@@ -157,7 +157,7 @@ That put the cutout dead center. I marked the corrected run `chosen` and the fir
 
 ## Running Mini on my Mac
 
-For the benchmarks, I ran Mini on Tinker and Kimi on Ollama Cloud. I wanted the same adapter on my Mac. My first try was to merge it into Mini’s four-bit expert weights, but rounding erased most of the updates. I added a quick LoRA branch to Ollama to allow the native MLX runner to apply the adapter during inference. [MLX appendix](#appendix-loading-the-lora-in-ollamas-mlx-runner).
+For the benchmarks, I ran Mini on Tinker and Kimi on Ollama Cloud. I wanted the same adapter on my Mac. My first try was to merge it into Mini’s four-bit expert weights, but rounding erased most of the updates. I added a quick LoRA branch to Ollama to allow the native MLX runner to apply the adapter during inference. [MLX appendix](#appendix-loras-in-ollamas-mlx-runner).
 
 ## Making a wall hook from my sketch
 
