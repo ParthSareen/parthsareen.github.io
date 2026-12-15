@@ -31,7 +31,7 @@
       <h1 class="essay-title">Teaching a Local Model to do 3D Design</h1>
       <div class="essay-meta">
         <span><time datetime="2026-12-13">2026-12-13</time></span>
-        <span>13 min read</span>
+        <span>14 min read</span>
       </div>
     </header>
 
@@ -41,10 +41,13 @@
 <p>Computer Aided Design is truly being given a new meaning right now.</p>
 </blockquote>
 <p>Then came out Inkling mini. I was lucky enough to be one of the first people to try it while working with the Thinking Machines team for its launch on Ollama. While getting ready for launch and building demos, I found that the model was really good with spatial reasoning and understanding, which got me thinking… what if I could make my next print with Inkling Mini!</p>
-<p>I dug through and found three benchmarks (<a href="https://github.com/dimitrismallis/CADTestBench">CADTestBench</a>, <a href="https://github.com/BenchCAD/BenchCAD-main">BenchCAD CodeEdit</a> and <a href="https://github.com/KnowledgeXLab/IterCAD/">IterCAD</a>) to get some idea of what people have already been looking into. While not exactly the type of tasks I want to do (relatively simple 3D prints most of the time), I thought that they’re still in the same domain and probably helpful enough to get started with.</p>
+<p>I dug through and found three benchmarks (<a href="https://github.com/dimitrismallis/CADTestBench">CADTestBench</a>, <a href="https://github.com/BenchCAD/BenchCAD-main">BenchCAD CodeEdit</a> and <a href="https://github.com/KnowledgeXLab/IterCAD/">IterCAD</a>) to get some idea of what people have already been looking into. While not exactly the type of tasks I want to do (relatively simple 3D prints most of the time), I thought that they’re still in the same domain and probably helpful enough to get started with. And then I got even luckier when the folks at Thinking Machines offered free training and inference for Inkling Mini!</p>
 <h2 id="collecting-training-data" tabindex="-1">Collecting training data</h2>
 <p>I ran Kimi K3.1 Pro in Pi and let the model read and edit files, run them, and inspect the CAD it creates (usually with some Python). I saved the whole interaction. If a command failed, the trace included the error, what Kimi tried next, and whether that worked.</p>
-<p>I started with 200 designs from CADTestBench. I did a quick proof of life chck with some of them to see if it was even feasible (Kimi completed 7/10 well). I split up the set to experiment and left 140 designs for Kimi to try. I wanted a STEP file for each design so I could open the solid in a CAD program and measure it. Kimi produced artifacts (STEP files and Python) passed every check on 84 of the 140 designs. I used those 84 traces to train the first LoRA.</p>
+<p>I started with 200 designs from CADTestBench. I did a quick proof of life check with some of them to see if it was even feasible (Kimi completed 7/10 well). I split up the set to experiment and left 140 designs for Kimi to try. I wanted a STEP file for each design so I could open the solid in a CAD program and measure it. Kimi produced artifacts (STEP files and Python) passed every check on 84 of the 140 designs. I used those 84 traces to train the first LoRA.</p>
+<blockquote>
+<p>STEP is a neutral format for 3D CAD</p>
+</blockquote>
 <p>For the BenchCAD CodeEdit, Kimi got 437 starting parts to edit. There were 437 correctly exported STEP files and 322 of those matched the reference and rebuilt correctly. I kept those traces for training. I grouped variants of each part together when I split the data, with 195 other edits to compare the models and 116 set aside for a final test.</p>
 <p>Here’s a simplified trace for one of Kimi’s code edits. The instruction asked for a 14 mm central bore in a bevel gear.</p>
 <pre class="hljs"><code class="language-text">bash   List the files in the working directory.
@@ -58,7 +61,7 @@ bash   Run part.py, reopen part.step and check the solid.
 <p>I feel like these are probably the kind of knobs I’d play around with more if I were doing this longer.</p>
 </blockquote>
 <h2 id="training-the-lora" tabindex="-1">Training the LoRA</h2>
-<p>LoRA keeps the original weights fixed and learns a small set of weight updates. I trained three adapters on <a href="https://thinkingmachines.ai/tinker/">Tinker</a>. Each started from base Mini, used rank 16, and trained for two epochs.</p>
+<p>LoRA keeps the original weights fixed and learns a small set of weight updates. I trained three adapters on <a href="https://thinkingmachines.ai/tinker/">Tinker</a>. Each started from the base Mini (note: this is the instruction tuned model, not the recent base release), used rank 16, and trained for two epochs.</p>
 <p>The first adapter is trained on the 84 CADTestBench traces. I trained two more on the same 322 verified edits which I’ll cover later.</p>
 <h3 id="a-note-on-training-loss" tabindex="-1">A note on training loss</h3>
 <p>I logged the average negative log probability Mini assigned to the assistant tokens in each training batch. Each point below is a batch.</p>
@@ -271,8 +274,10 @@ bash   Run part.py, reopen part.step and check the solid.
 <p><img src="/images/teaching-inkling-2-mini-to-cad/qwen4-hook-exports.png" alt="Qwen4 hook exports and close-ups of their seats. From left to right, CadQuery after one steer, Studio unassisted, and Studio after one steer."></p>
 <p>The two Studio attempts used 631,574 recorded output tokens on my Mac. I think the design it produced (even the one without steering) would already be good enough for my test. It’s cool that Qwen4 can already turn my rough sketch into something real.</p>
 <h2 id="final-thoughts" tabindex="-1">Final Thoughts</h2>
-<p>I’d had a feeling that small models trained on targeted tasks could perform just as well as a large general model. I think my quick experiment really brings me to believe that we’re not too far from a future capable of that. Being able to fine-tune a model is not esoteric knowledge anymore, you can quickly sit with a library or framework and get to work. Sure, there are techniques and learnings which you find after going through this process, which I’m sure have been stumbled upon before and kept hidden. But that doesn’t change the fact that they can be rediscovered and made use of so much faster. I find this tuning and data collection process to be more art than anything. Benchmarks only point a direction, but seem to fail to grasp at the essence of a model.</p>
-<p>I think I’m going to be doing a lot more hand drawings but maybe constraining them a lot more. I think process wise I want to spend more time doing the engineering solving before I get the model to start prototyping.</p>
+<p>I’d had a feeling that small models trained on targeted tasks could perform just as well as a large general model. I think my quick experiment really brings me to believe that we’re not too far from a future capable of that.</p>
+<p>I don’t think I actually taught the model how to reason about 3D CAD much better, especially given the few samples. The success rate of the exported STEPs stayed about the same between the base and then LoRAs, but the quick improvement in being able to output more STEP files signals to me that the model learned how to use the tools better. I think this is in line with what we say with all these adapters being trained for different harnesses. <a href="https://texttocad.studio/">Studio</a> seems to perform much better in comparison to other tools. I think this also makes sense since the folks who built Studio built it for AI use!</p>
+<p>Being able to fine-tune a model is not esoteric knowledge anymore, you can quickly sit with a library or framework and get to work. Sure, there are techniques and learnings which you find after going through this process, which I’m sure have been stumbled upon before and kept within the walls of a lab. But that doesn’t change the fact that they can be rediscovered and made use of so much faster. I find this tuning and data collection process to be more art than anything. Benchmarks only point a direction, but seem to fail to grasp at the essence of a model. Maybe that’s fixed with better benchmarks? I can’t say for sure.</p>
+<p>I think I’m going to be doing a lot more hand drawings but maybe constraining them a lot more. I think process wise I want to spend more time doing the engineering solving before I get the model to start prototyping. My preliminary testing on 6.3 Astra is showing me that even that workflow might be different.</p>
 <h2 id="appendix-dpo-results" tabindex="-1">Appendix: DPO results</h2>
 <p>Out of 404 Kimi attempts I kept 20 pairs with a pass and a miss on the same edit. Both tunes started from the 322-trace reasoning LoRA. Only DPO saw the misses.</p>
 <div class="cad-results-table" role="region" aria-label="DPO benchmark results" tabindex="0">
