@@ -71,7 +71,7 @@ However the exported STEPs by the fine-tune passed more individual checks in wha
 
 To paint a picture of what a partial success can look like, here is this L-shaped bracket. The fine-tune drew the curved upright to the requested height, but got the overall height wrong. The extra height cost it two checks, one for the height itself and one for the ratio of depth to height. It passed the rest but failed the overall part design.
 
-![Mini’s exported bracket with its 0.93-unit upright and the requested 0.75-unit height marked](/images/teaching-inkling-2-mini-to-cad/l-bracket-upright.png)
+![Bracket upright shown sideways. The target height was 0.75 units and the export measured 0.93.](/images/teaching-inkling-2-mini-to-cad/l-bracket-upright.png)
 
 ## Widening the hole in a cam
 
@@ -85,7 +85,7 @@ The goal was to widen the center hole of this cam. The original hole was 5.3 mm 
 
 Base Mini got the edit wrong. It wrote `.hole(11.6)`, doubling the hub’s 5.8 mm radius. That cut was as wide as the hub itself and removed it. I gave the same cam to Mini tuned on the 322 CodeEdit traces. It wrote `.hole(10.6)`. I measured the bore in its STEP and in the reference part. Both were 10.6 mm across, with a 0.5 mm wall around the hole.
 
-![Original cam, base Mini’s 11.6 mm bore, and fine-tuned Mini’s 10.6 mm bore](/images/teaching-inkling-2-mini-to-cad/cam-bore-comparison.png)
+![The original cam has a 5.3 mm bore. Base Mini removed the hub with an 11.6 mm bore. The reasoning LoRA kept the hub with a 10.6 mm bore.](/images/teaching-inkling-2-mini-to-cad/cam-bore-comparison.png)
 
 ## Does reasoning influence training?
 
@@ -138,6 +138,8 @@ Base and the reasoning LoRA each used about \~2M output tokens. The LoRA with re
 
 One drawing showed a plate with two rounded ends and a hole at each end. Base even wrote “two through holes” in its code. I opened the STEP and there was only one. The reasoning LoRA got both holes and both rounded ends. That’s the kind of thing I was hoping would transfer from training on code edits.
 
+![Base Mini made a plate with one hole and one square end. The reasoning LoRA rounded both ends and put a hole in each.](/images/teaching-inkling-2-mini-to-cad/itercad-plate.png)
+
 The base mini itself thinks a lot even at it’s default thinking value. I do think it’s kinda cool that when SFT’d on non-reasoning traces it is able to self-select into a behavior where it produces less thinking.
 
 ## Using failed traces for DPO <span id="could-mini-learn-from-kimis-mistakes"></span>
@@ -169,13 +171,13 @@ Here’s the sketch and the brief I gave Mini.
 
 I ran base Mini and the reasoning LoRA through Pi. I tried each model with [CadQuery](https://cadquery.readthedocs.io/en/latest/) and with [Studio](https://texttocad.studio/), which uses [build123d](https://build123d.readthedocs.io/en/latest/). All four hit their first output cap before writing a CAD file. I kept each Pi session going, gave it feedback on the geometry and let it use up to 2M tokens per attempt. At one point the steer was just to make a concrete edit before checking the same shape again (which this model seems to do a ton).
 
-![Base Mini and the reasoning LoRA using CadQuery and Studio, with a close-up of each exported hook seat](/images/teaching-inkling-2-mini-to-cad/wall-hook-four-exports.png)
+![In CadQuery, Base Mini left sharp edges and the reasoning LoRA made an invalid solid. In Studio, Base Mini made a flat seat and the reasoning LoRA passed all checks.](/images/teaching-inkling-2-mini-to-cad/wall-hook-four-exports.png)
 
 Of those first four runs, only the reasoning LoRA using Studio passed every check. It first passed at **841,027 output tokens**, with feedback along the way.
 
 I gave the DPO checkpoint the same sketch. Both runs hit their first output cap before writing a CAD file. With feedback, it got a passing hook out of both Studio and CadQuery. Look at where CadQuery put the seat compared with mine.
 
-![My hook beside the DPO Studio and CadQuery exports. The seat sits highest on the CadQuery hook.](/images/teaching-inkling-2-mini-to-cad/dpo-wall-hook-comparison.png)
+![Both DPO hooks passed. Seat height at mid-width was 15.4 mm on my hook, 18.9 mm with DPO in Studio and 53.0 mm with DPO in CadQuery.](/images/teaching-inkling-2-mini-to-cad/dpo-wall-hook-comparison.png)
 
 ## A new foe has appeared: Qwen4 <span id="a-new-challenger-has-appeared-qwen4"></span>
 
@@ -185,7 +187,7 @@ Qwen4 came out while I was working on this blog post. And so after all that work
 
 Seems like all the models and their LoRAs from what I trained with seem to perform better with Studio.
 
-![Qwen4 hook exports and close-ups of their seats. From left to right, CadQuery after one steer, Studio unassisted, and Studio after one steer.](/images/teaching-inkling-2-mini-to-cad/qwen4-hook-exports.png)
+![Qwen4 aimed for a 30° seat slope in both directions. With one steer, CadQuery got 0° across and 30° outward. Studio got 30° across in both attempts, but measured 44.4° outward unassisted and 44.5° after one steer.](/images/teaching-inkling-2-mini-to-cad/qwen4-hook-exports.png)
 
 The two Studio attempts used 631,574 recorded output tokens on my Mac. I think the design it produced (even the one without steering) would already be good enough for my test. It’s cool that Qwen4 can already turn my rough sketch into something real.
 
@@ -193,7 +195,9 @@ The two Studio attempts used 631,574 recorded output tokens on my Mac. I think t
 
 I’d had a feeling that small models trained on targeted tasks could perform just as well as a large general model. I think my quick experiment really brings me to believe that we’re not too far from a future capable of that. 
 
-I don't think I actually taught the model how to reason about 3D CAD much better, especially given the few samples. The success rate of the exported STEPs stayed about the same between the base and then LoRAs, but the quick improvement in being able to output more STEP files signals to me that the model learned how to use the tools better. I think this is in line with what we say with all these adapters being trained for different harnesses. [Studio](https://texttocad.studio/) seems to perform much better in comparison to other tools. I think this also makes sense since the folks who built Studio built it for AI use! 
+I don't think I actually taught the model how to reason about 3D CAD much better, especially given the few samples. The success rate of the exported STEPs stayed about the same between the base and then LoRAs, but the quick improvement in being able to output more STEP files signals to me that the model learned how to use the tools better. I think this is in line with what we say with all these adapters being trained for different harnesses. [Studio](https://texttocad.studio/) seems to perform much better in comparison to other tools. I think this also makes sense since the folks who built Studio built it for AI use!
+
+As for the different methodologies tested, I don't think any of my experimentation is indicative of just one working well. Between the initial, simple LoRA, reasoning-learned LoRA, and the one with DPO, there was no one clear winner. The non-reasoning, simple LoRA definitely shifted the model to output roughly the same quality of work for an order of magnitude fewer tokens. The reasoning LoRA felt like it was able to have better transfer in learning from code edits to drawing-based tasks. DPO LoRA performed the best on the wall hook task but wasn't as competitive in other areas.
 
 Being able to fine-tune a model is not esoteric knowledge anymore, you can quickly sit with a library or framework and get to work. Sure, there are techniques and learnings which you find after going through this process, which I’m sure have been stumbled upon before and kept within the walls of a lab. But that doesn’t change the fact that they can be rediscovered and made use of so much faster. I find this tuning and data collection process to be more art than anything. Benchmarks only point a direction, but seem to fail to grasp at the essence of a model. Maybe that's fixed with better benchmarks? I can't say for sure.
 
@@ -228,7 +232,7 @@ DPO came out two edits ahead on CodeEdit dev. It got 18 that the success-only tu
 
 My seat was 15.4 mm high in the middle. I’d still give the CadQuery hook a pass. I didn’t care that much where the seat sat. The token counts include every Pi turn, with steering.
 
-## Appendix: Loading the LoRA in Ollama’s MLX runner
+## Appendix: LoRAs in Ollama’s MLX runner
 
 I figured I could merge the LoRA once and load Mini as usual. After rounding back to four bits, only 0.013% of Mini’s four-bit expert block**s** had changed. So the MLX runner keeps the adapter separate.
 
