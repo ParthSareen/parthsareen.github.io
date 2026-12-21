@@ -1501,20 +1501,6 @@ pre code.language-diff {
 
 /* ----- Talks archive --------------------------------------- */
 
-.talks-masthead {
-  max-width: 56ch;
-}
-.talks-note {
-  max-width: var(--measure-body);
-  margin: -12px 0 32px;
-  font-family: var(--font-prose);
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--color-text-muted);
-}
-.talks-note p {
-  margin: 0;
-}
 .talks-section {
   padding: 24px 0 0;
 }
@@ -1594,10 +1580,6 @@ pre code.language-diff {
 }
 
 @media (min-width: 641px) {
-  .talks-note {
-    font-size: 19px;
-    margin-bottom: 38px;
-  }
   .talk-item {
     grid-template-columns: 96px minmax(0, 1fr) 96px;
     gap: 24px;
